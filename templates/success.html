@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="dashboard-grid">
+  <!-- Profile Section -->
+  <section class="auth-card profile-card">
+    <p class="eyebrow">Verified &amp; signed in</p>
+    <h1>Hi, {{ user.name }}</h1>
+    <div class="profile-list">
+      <div class="profile-row">
+        <span class="profile-label">Name</span>
+        <span>{{ user.name }}</span>
+      </div>
+      <div class="profile-row">
+        <span class="profile-label">Email</span>
+        <span>{{ user.email }}</span>
+      </div>
+      <div class="profile-row">
+        <span class="profile-label">Phone</span>
+        <span>{{ user.phone or "&mdash;" | safe }}</span>
+      </div>
+      <div class="profile-row">
+        <span class="profile-label">Member since</span>
+        <span>{{ user.created_at.strftime('%d %b %Y') }}</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Notes Section -->
+  <section class="auth-card notes-card">
+    <h2>My Notes</h2>
+    <form action="{{ url_for('add_note') }}" method="POST" class="add-item-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="input-group">
+        <input type="text" name="title" placeholder="Note Title" required>
+      </div>
+      <div class="input-group">
+        <textarea name="content" placeholder="Write your note here..." required rows="3"></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary">Save Note</button>
+    </form>
+    
+    <div class="items-list">
+      {% for note in notes %}
+      <div class="item-card">
+        <div class="item-header">
+          <h3>{{ note.title }}</h3>
+          <form action="{{ url_for('delete_note', note_id=note.id) }}" method="POST" style="display:inline;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn-icon delete-btn" title="Delete Note">&times;</button>
+          </form>
+        </div>
+        <p class="item-content">{{ note.content }}</p>
+        <small class="item-date">{{ note.created_at.strftime('%b %d, %Y %I:%M %p') }}</small>
+      </div>
+      {% else %}
+      <p class="empty-state">No notes yet. Add your first note above!</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Calendar Section -->
+  <section class="auth-card calendar-card">
+    <h2>Calendar / Reminders</h2>
+    <form action="{{ url_for('add_event') }}" method="POST" class="add-item-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="input-group">
+        <input type="date" name="event_date" required>
+      </div>
+      <div class="input-group">
+        <input type="text" name="title" placeholder="Event Title" required>
+      </div>
+      <div class="input-group">
+        <textarea name="description" placeholder="Optional description..." rows="2"></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary">Add Event</button>
+    </form>
+
+    <div class="items-list">
+      {% for event in events %}
+      <div class="item-card">
+        <div class="item-header">
+          <h3>{{ event.title }}</h3>
+          <form action="{{ url_for('delete_event', event_id=event.id) }}" method="POST" style="display:inline;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn-icon delete-btn" title="Delete Event">&times;</button>
+          </form>
+        </div>
+        <div class="event-date-badge">{{ event.event_date.strftime('%b %d, %Y') }}</div>
+        {% if event.description %}
+        <p class="item-content">{{ event.description }}</p>
+        {% endif %}
+      </div>
+      {% else %}
+      <p class="empty-state">No upcoming events.</p>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

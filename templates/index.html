@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}SecureAccess{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">One-time passcodes &middot; hashed at rest</p>
+  <h1>Every login gets its own six-digit key.</h1>
+  <p class="hero-sub">
+    Register once, verify by email, and every future sign-in mints a fresh
+    OTP that expires in {{ config.OTP_EXPIRY_MINUTES }} minutes
+    &mdash; never stored, never reused.
+  </p>
+  <div class="hero-actions">
+    <a class="btn btn-primary" href="{{ url_for('register') }}">Create account</a>
+    <a class="btn btn-ghost" href="{{ url_for('login') }}">I already have one</a>
+  </div>
+</section>
+
+<section class="feature-row">
+  <div class="feature-card">
+    <span class="feature-index">01</span>
+    <h3>Register</h3>
+    <p>Name, email, password. Passwords are hashed with Werkzeug's PBKDF2, never stored in plain text.</p>
+  </div>
+  <div class="feature-card">
+    <span class="feature-index">02</span>
+    <h3>Verify</h3>
+    <p>A 6-digit code lands in your inbox in seconds. It's salted and hashed the moment it's generated.</p>
+  </div>
+  <div class="feature-card">
+    <span class="feature-index">03</span>
+    <h3>Sign in, twice</h3>
+    <p>Password gets you close. A fresh OTP for that specific login finishes the job.</p>
+  </div>
+</section>
+{% endblock %}

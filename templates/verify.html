@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Verify code{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <p class="eyebrow">Step 2 of 2</p>
+  <h1>Enter your code</h1>
+  <p class="hero-sub">We sent a {{ 6 }}-digit code to your email. It expires in {{ expiry_minutes }} minutes.</p>
+
+  <form method="POST" action="{{ url_for('verify') }}" class="form" id="otp-form" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="otp-boxes" id="otp-boxes">
+      {% for i in range(1, 7) %}
+        <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1"
+               name="digit{{ i }}" class="otp-box" autocomplete="off"
+               {% if i == 1 %}autofocus{% endif %}>
+      {% endfor %}
+    </div>
+
+    <p class="countdown" id="countdown">Code expires in <span id="timer">05:00</span></p>
+
+    <button type="submit" class="btn btn-primary btn-block">Verify</button>
+  </form>
+
+  <form method="POST" action="{{ url_for('resend_otp') }}" id="resend-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn btn-ghost btn-block" id="resend-btn">Resend code</button>
+  </form>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  initOtpBoxes();
+  startCountdown({{ expiry_minutes }} * 60);
+</script>
+{% endblock %}

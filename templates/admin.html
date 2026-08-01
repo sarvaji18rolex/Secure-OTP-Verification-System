@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Admin &middot; All profiles{% endblock %}
+{% block content %}
+<section class="admin-wrap">
+  <p class="eyebrow">Admin view</p>
+  <h1>All user profiles</h1>
+  <p class="hero-sub">
+    Emails are masked and passwords/OTPs are never stored in a readable form &mdash;
+    not even admins can see them.
+  </p>
+
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Phone</th>
+        <th>Verified</th>
+        <th>Joined</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td>{{ u.id }}</td>
+        <td>{{ u.name }}</td>
+        <td>{{ u.email }}</td>
+        <td>{{ u.phone or "&mdash;" | safe }}</td>
+        <td>
+          {% if u.is_verified %}
+            <span class="pill pill-ok">Verified</span>
+          {% else %}
+            <span class="pill pill-warn">Pending</span>
+          {% endif %}
+        </td>
+        <td>{{ u.created_at.strftime('%d %b %Y') }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6">No users yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}
